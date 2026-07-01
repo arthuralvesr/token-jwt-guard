@@ -1,0 +1,108 @@
+<div class="d-flex flex-column flex-xl-row justify-content-between gap-3 mb-4">
+  <div>
+    <h1 class="h3 page-title mb-1">Produtos</h1>
+    <p class="text-secondary mb-0">Catalogo da Platzi Fake Store API com filtros e acoes simuladas.</p>
+  </div>
+  <a routerLink="/products/new" class="btn btn-primary align-self-xl-start">
+    <i class="bi bi-plus-lg me-1"></i>
+    Novo produto
+  </a>
+</div>
+
+@if (mensagemSucesso) {
+  <div class="alert alert-success alert-dismissible fade show" role="alert">
+    {{ mensagemSucesso }}
+    <button type="button" class="btn-close" aria-label="Fechar" (click)="mensagemSucesso = ''"></button>
+  </div>
+}
+
+<section class="panel-card p-3 p-lg-4 mb-4">
+  <form [formGroup]="filtros" (ngSubmit)="carregarProdutos()" class="row g-3 align-items-end">
+    <div class="col-12 col-lg-4">
+      <label class="form-label" for="titulo">Buscar por nome</label>
+      <input id="titulo" class="form-control" formControlName="titulo" placeholder="Ex.: Shoes" />
+    </div>
+    <div class="col-12 col-md-4 col-lg-3">
+      <label class="form-label" for="categoriaId">Categoria</label>
+      <select id="categoriaId" class="form-select" formControlName="categoriaId">
+        <option value="">Todas</option>
+        @for (categoria of categorias; track categoria.id) {
+          <option [value]="categoria.id">{{ categoria.nome }}</option>
+        }
+      </select>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <label class="form-label" for="precoMinimo">Preco minimo</label>
+      <input id="precoMinimo" class="form-control" type="number" min="0" formControlName="precoMinimo" />
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <label class="form-label" for="precoMaximo">Preco maximo</label>
+      <input id="precoMaximo" class="form-control" type="number" min="0" formControlName="precoMaximo" />
+    </div>
+    <div class="col-12 col-lg-1 d-flex gap-2">
+      <button class="btn btn-primary flex-fill" type="submit" title="Filtrar">
+        <i class="bi bi-search"></i>
+      </button>
+      <button class="btn btn-light border" type="button" title="Limpar filtros" (click)="limparFiltros()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+  </form>
+</section>
+
+<section class="panel-card overflow-hidden">
+  @if (carregando) {
+    <div class="p-5 text-center">
+      <div class="spinner-border text-primary" role="status"></div>
+      <p class="text-secondary mt-3 mb-0">Carregando produtos...</p>
+    </div>
+  } @else if (mensagemErro) {
+    <div class="p-4">
+      <div class="alert alert-danger mb-0">{{ mensagemErro }}</div>
+    </div>
+  } @else {
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Produto</th>
+            <th>Categoria</th>
+            <th>Preco</th>
+            <th class="text-end">Acoes</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (produto of produtos; track identificarPorId($index, produto)) {
+            <tr>
+              <td>
+                <div class="d-flex align-items-center gap-3">
+                  <img loading="lazy" class="product-thumb object-fit-cover" [src]="imagemDoProduto(produto)" [alt]="produto.titulo" />
+                  <div>
+                    <strong class="d-block">{{ produto.titulo }}</strong>
+                    <small class="text-secondary text-truncate d-block" style="max-width: 420px;">{{ produto.descricao }}</small>
+                  </div>
+                </div>
+              </td>
+              <td><span class="badge text-bg-primary">{{ produto.categoria.nome }}</span></td>
+              <td>{{ produto.preco | currency: 'BRL' }}</td>
+              <td class="text-end">
+                <div class="btn-group">
+                  <a class="btn btn-outline-primary action-button" [routerLink]="['/products', produto.id, 'edit']" title="Editar">
+                    <i class="bi bi-pencil"></i>
+                  </a>
+                  <button class="btn btn-outline-danger action-button" type="button" title="Excluir" (click)="excluirProduto(produto)">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4" class="text-center text-secondary py-5">Nenhum produto encontrado.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

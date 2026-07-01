@@ -1,0 +1,25 @@
+<div class="admin-shell d-flex">
+  <aside class="admin-sidebar p-3 d-flex flex-column">
+    <nav class="d-grid gap-2">
+      <a routerLink="/products" routerLinkActive="active" class="admin-nav-link">
+        <i class="bi bi-box-seam"></i>
+        Produtos
+      </a>
+      <a routerLink="/categories" routerLinkActive="active" class="admin-nav-link">
+        <i class="bi bi-tags"></i>
+        Categorias
+      </a>
+    </nav>
+
+    <button class="admin-nav-link admin-logout-button mt-auto border-0" type="button" (click)="sair()">
+      <i class="bi bi-box-arrow-right"></i>
+      Sair
+    </button>
+  </aside>
+
+  <section class="admin-main flex-grow-1">
+    <main class="p-3 p-lg-4">
+      <router-outlet />
+    </main>
+  </section>
+</div>

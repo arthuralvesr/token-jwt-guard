@@ -1,0 +1,74 @@
+<div class="d-flex flex-column flex-xl-row justify-content-between gap-3 mb-4">
+  <div>
+    <h1 class="h3 page-title mb-1">Categorias</h1>
+    <p class="text-secondary mb-0">Agrupamentos usados pelos produtos da loja virtual.</p>
+  </div>
+  <a routerLink="/categories/new" class="btn btn-primary align-self-xl-start">
+    <i class="bi bi-plus-lg me-1"></i>
+    Nova categoria
+  </a>
+</div>
+
+@if (mensagemSucesso) {
+  <div class="alert alert-success alert-dismissible fade show" role="alert">
+    {{ mensagemSucesso }}
+    <button type="button" class="btn-close" aria-label="Fechar" (click)="mensagemSucesso = ''"></button>
+  </div>
+}
+
+<section class="panel-card p-3 p-lg-4 mb-4">
+  <form [formGroup]="filtros" (ngSubmit)="aplicarFiltros()" class="row g-3 align-items-end">
+    <div class="col-12 col-md-9">
+      <label class="form-label" for="nome">Pesquisar categoria</label>
+      <input id="nome" class="form-control" formControlName="nome" placeholder="Ex.: Clothes" />
+    </div>
+    <div class="col-12 col-md-3 d-flex gap-2">
+      <button class="btn btn-primary flex-fill" type="submit">
+        <i class="bi bi-search me-1"></i>
+        Filtrar
+      </button>
+      <button class="btn btn-light border" type="button" (click)="filtros.reset({ nome: '' }); aplicarFiltros()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+  </form>
+</section>
+
+@if (carregando) {
+  <section class="panel-card p-5 text-center">
+    <div class="spinner-border text-primary" role="status"></div>
+    <p class="text-secondary mt-3 mb-0">Carregando categorias...</p>
+  </section>
+} @else if (mensagemErro) {
+  <div class="alert alert-danger">{{ mensagemErro }}</div>
+} @else {
+  <div class="row g-4">
+    @for (categoria of categoriasVisiveis; track categoria.id) {
+      <div class="col-12 col-md-6 col-xl-4">
+        <article class="panel-card overflow-hidden h-100">
+          <img class="category-card-img" [src]="categoria.imagem" [alt]="categoria.nome" />
+          <div class="p-3">
+            <div class="d-flex align-items-start justify-content-between gap-3">
+              <div>
+                <span class="badge text-bg-light border mb-2">ID {{ categoria.id }}</span>
+                <h2 class="h5 mb-0">{{ categoria.nome }}</h2>
+              </div>
+              <div class="btn-group">
+                <a class="btn btn-outline-primary action-button" [routerLink]="['/categories', categoria.id, 'edit']" title="Editar">
+                  <i class="bi bi-pencil"></i>
+                </a>
+                <button class="btn btn-outline-danger action-button" type="button" title="Excluir" (click)="excluirCategoria(categoria)">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    } @empty {
+      <div class="col-12">
+        <div class="panel-card p-5 text-center text-secondary">Nenhuma categoria encontrada.</div>
+      </div>
+    }
+  </div>
+}

@@ -1,0 +1,77 @@
+<div class="d-flex flex-column flex-md-row justify-content-between gap-3 mb-4">
+  <div>
+    <h1 class="h3 page-title mb-1">{{ editando ? 'Editar produto' : 'Novo produto' }}</h1>
+    <p class="text-secondary mb-0">Formulario simples com validacoes e redirecionamento simulado.</p>
+  </div>
+  <a routerLink="/products" class="btn btn-light border align-self-md-start">
+    <i class="bi bi-arrow-left me-1"></i>
+    Voltar
+  </a>
+</div>
+
+@if (mensagemSucesso) {
+  <div class="alert alert-success">{{ mensagemSucesso }}</div>
+}
+
+@if (mensagemErro) {
+  <div class="alert alert-danger">{{ mensagemErro }}</div>
+}
+
+<section class="panel-card p-3 p-lg-4">
+  @if (carregando) {
+    <div class="p-5 text-center">
+      <div class="spinner-border text-primary" role="status"></div>
+      <p class="text-secondary mt-3 mb-0">Carregando dados...</p>
+    </div>
+  } @else {
+    <form [formGroup]="formulario" (ngSubmit)="salvar()" class="row g-4">
+      <div class="col-12 col-lg-8">
+        <label class="form-label" for="titulo">Titulo</label>
+        <input id="titulo" class="form-control" formControlName="titulo" />
+        @if (formulario.controls.titulo.touched && formulario.controls.titulo.invalid) {
+          <small class="text-danger">Informe um titulo com pelo menos 3 caracteres.</small>
+        }
+      </div>
+      <div class="col-12 col-lg-4">
+        <label class="form-label" for="preco">Preco</label>
+        <input id="preco" class="form-control" type="number" min="1" formControlName="preco" />
+        @if (formulario.controls.preco.touched && formulario.controls.preco.invalid) {
+          <small class="text-danger">Informe um preco maior que zero.</small>
+        }
+      </div>
+      <div class="col-12 col-lg-6">
+        <label class="form-label" for="categoriaId">Categoria</label>
+        <select id="categoriaId" class="form-select" formControlName="categoriaId">
+          <option [value]="0">Selecione</option>
+          @for (categoria of categorias; track categoria.id) {
+            <option [value]="categoria.id">{{ categoria.nome }}</option>
+          }
+        </select>
+        @if (formulario.controls.categoriaId.touched && formulario.controls.categoriaId.invalid) {
+          <small class="text-danger">Selecione uma categoria.</small>
+        }
+      </div>
+      <div class="col-12 col-lg-6">
+        <label class="form-label" for="imagem">Imagem</label>
+        <input id="imagem" class="form-control" formControlName="imagem" placeholder="https://..." />
+        @if (formulario.controls.imagem.touched && formulario.controls.imagem.invalid) {
+          <small class="text-danger">Informe uma URL de imagem valida.</small>
+        }
+      </div>
+      <div class="col-12">
+        <label class="form-label" for="descricao">Descricao</label>
+        <textarea id="descricao" class="form-control" rows="5" formControlName="descricao"></textarea>
+        @if (formulario.controls.descricao.touched && formulario.controls.descricao.invalid) {
+          <small class="text-danger">Informe uma descricao com pelo menos 10 caracteres.</small>
+        }
+      </div>
+      <div class="col-12 d-flex justify-content-end gap-2">
+        <a routerLink="/products" class="btn btn-light border">Cancelar</a>
+        <button class="btn btn-primary" type="submit">
+          <i class="bi bi-check2 me-1"></i>
+          Salvar
+        </button>
+      </div>
+    </form>
+  }
+</section>
